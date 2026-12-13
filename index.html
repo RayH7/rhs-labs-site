@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RHS LABS — ألعابك بالعربي</title>
+<meta name="claude:search" content="Arabic website for the RHS LABS game translator app. Visitors download the PC app or the TV app, browse games already in Arabic, and request a missing game. Dark brown and sand design with a red gem and a Sadu triangle band.">
+<meta name="description" content="برنامج RHS LABS يعرّب ألعاب الكمبيوتر والكونسول: ترجمة النصوص والكلام إلى العربية وأنت تلعب.">
+<meta property="og:title" content="RHS LABS — ألعابك بالعربي">
+<meta property="og:description" content="عرّب ألعابك بضغطة واحدة: نصوص اللعبة وكلام الشخصيات بالعربي.">
+<meta property="og:image" content="brand.webp">
+<meta name="theme-color" content="#17110D">
+<link rel="icon" href="favicon.png">
+<style>
+@font-face{font-family:"Reem Kufi";font-weight:600;font-display:swap;src:url(fonts/reem-kufi-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Reem Kufi";font-weight:600;font-display:swap;src:url(fonts/reem-kufi-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{
+  --night:#17110D;      /* the dark of the mark's centre */
+  --earth:#221A14;      /* raised surfaces */
+  --sand:#CDB98E;       /* the frame */
+  --bone:#F2E8D5;       /* text */
+  --taupe:#A3967F;      /* quiet text */
+  --gem:#E8664F;        /* the stone: the one call to action */
+  --garnet:#B43A2E;
+  --line:rgba(205,185,142,.18);
+  --display:"Reem Kufi",system-ui,sans-serif;
+  --body:"IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--bone);font:400 1.0625rem/1.75 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--sand)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gem);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--bone);font:600 1.15rem var(--display);letter-spacing:.04em}
+.brand img{width:40px;height:40px}
+.top nav{display:flex;gap:22px;align-items:center}
+.top nav a{color:var(--taupe);text-decoration:none;font-size:.95rem}
+.top nav a:hover{color:var(--bone)}
+.lang{background:none;border:1px solid var(--line);color:var(--taupe);border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:56px 72px}
+.hero h1{font:600 clamp(2.6rem,6vw,4.6rem)/1.15 var(--display);margin:0 0 18px;color:var(--bone)}
+.hero p.lead{font-size:1.2rem;color:var(--taupe);max-width:34ch;margin:0 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:14px 26px;font:600 1.05rem var(--body);text-decoration:none;cursor:pointer;border:0}
+.btn.primary{background:var(--gem);color:#2A0E08}
+.btn.primary:hover{background:#F07A64}
+.btn.ghost{background:transparent;color:var(--bone);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--sand)}
+.meta{margin-top:14px;color:var(--taupe);font-size:.9rem}
+.meta button{background:none;border:0;color:var(--sand);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.mark{justify-self:center;position:relative;width:min(420px,80vw);aspect-ratio:1}
+.mark img{width:100%;height:100%;filter:drop-shadow(0 30px 60px rgba(232,102,79,.18))}
+.mark::after{content:"";position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,rgba(232,102,79,.55),transparent 70%);opacity:0;animation:glow 2.4s .3s ease-out forwards;pointer-events:none}
+@keyframes glow{0%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:.25;transform:scale(1.25)}}
+
+/* the Sadu band: the sawtooth of the mark, across the page */
+.sadu{height:34px;background:
+  linear-gradient(135deg,var(--sand) 25%,transparent 25%) 0 0/34px 34px,
+  linear-gradient(225deg,var(--sand) 25%,transparent 25%) 0 0/34px 34px,
+  var(--night);border-block:3px solid var(--sand)}
+.sadu.thin{height:14px;background:
+  linear-gradient(135deg,var(--sand) 25%,transparent 25%) 0 0/14px 14px,
+  linear-gradient(225deg,var(--sand) 25%,transparent 25%) 0 0/14px 14px,var(--night);border-block-width:1px;opacity:.7}
+
+section.wrap{padding-block:88px}
+@media (max-width:820px){section.wrap{padding-block:56px}}
+h2{font:600 clamp(1.8rem,3.4vw,2.5rem)/1.3 var(--display);margin:0 0 10px}
+.sub{color:var(--taupe);margin:0 0 36px;max-width:60ch}
+
+/* games: a list, not cards */
+.games{columns:2 280px;column-gap:56px;margin:0;padding:0;list-style:none}
+.games li{break-inside:avoid;display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.games .name{font-weight:600}
+.games .state{color:var(--taupe);font-size:.9rem;white-space:nowrap}
+.games .state.new{color:var(--gem)}
+.count{font:600 1rem var(--body);color:var(--sand)}
+.search{width:100%;max-width:420px;margin:0 0 24px;background:var(--earth);border:1px solid var(--line);color:var(--bone);border-radius:12px;padding:12px 16px;font:inherit}
+
+/* steps: a real sequence, so numbered */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-top:56px}
+.steps li::before{content:counter(s,arabic-indic);position:absolute;top:0;inset-inline-start:0;font:600 2.6rem/1 var(--display);color:var(--sand)}
+.steps h3{font:600 1.25rem var(--display);margin:0 0 6px}
+.steps p{margin:0;color:var(--taupe)}
+
+/* request */
+.request{background:var(--earth);border:1px solid var(--line);border-radius:22px;padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.request label{display:block;font-weight:600;margin:0 0 6px}
+.request input{width:100%;background:var(--night);border:1px solid var(--line);color:var(--bone);border-radius:12px;padding:12px 14px;font:inherit;margin:0 0 18px}
+.request .hint{color:var(--taupe);font-size:.9rem;margin:-10px 0 18px}
+#reqMsg{min-height:1.6em;margin:12px 0 0;font-weight:600}
+#reqMsg.ok{color:#9BD3A0}#reqMsg.err{color:var(--gem)}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:600;font-size:1.1rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:left;color:var(--sand);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--taupe);margin:10px 0 0}
+
+footer{padding:40px 0 56px;color:var(--taupe);font-size:.9rem;display:flex;flex-wrap:wrap;gap:18px 32px;justify-content:space-between;border-top:1px solid var(--line)}
+footer a{color:var(--taupe)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--taupe);margin-inline-end:6px;vertical-align:middle}
+.dot.up{background:#7FC48A}.dot.down{background:var(--gem)}
+
+.notice{background:var(--garnet);color:var(--bone);text-align:center;padding:10px 16px;font-size:.95rem}
+
+/* coming soon */
+.soon{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px}
+.soon img{width:min(320px,70vw)}
+.soon h1{font:600 clamp(2.2rem,6vw,3.6rem) var(--display);margin:24px 0 8px}
+.soon p{color:var(--taupe);margin:0}
+
+dialog{background:var(--earth);color:var(--bone);border:1px solid var(--line);border-radius:18px;max-width:520px;padding:28px}
+dialog::backdrop{background:rgba(10,7,5,.7)}
+dialog ol{padding-inline-start:20px;color:var(--taupe)}
+dialog li{margin:6px 0}
+.qr{display:block;margin:16px auto 0;background:#fff;padding:10px;border-radius:12px;width:180px;height:180px}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:24px;gap:28px}
+  .mark{order:-1;width:min(260px,64vw)}
+  .steps{grid-template-columns:1fr}
+  .request{grid-template-columns:1fr;padding:28px}
+  .top nav a.hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mark::after{animation:none;opacity:.25}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="notice" class="notice" hidden></div>
+
+<div id="soon" class="soon" hidden>
+  <div>
+    <img src="brand.webp" alt="RHS LABS">
+    <h1 data-t="soon_t">قريباً</h1>
+    <p data-t="soon_p">نجهّز الموقع. البرنامج نفسه يعمل الآن.</p>
+  </div>
+</div>
+
+<div id="site">
+<header class="wrap top">
+  <a class="brand" href="#"><img src="favicon.png" alt="">RHS LABS</a>
+  <nav>
+    <a class="hide-sm" href="#games" data-t="nav_games">الألعاب</a>
+    <a class="hide-sm" href="#request" data-t="nav_request">اطلب لعبة</a>
+    <a class="hide-sm" href="#faq" data-t="nav_faq">أسئلة</a>
+    <button class="lang" id="langBtn" type="button">English</button>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1 data-t="hero_t">ألعابك،<br>بالعربي.</h1>
+    <p class="lead" data-t="hero_p">برنامج واحد يعرّب نصوص اللعبة ويترجم كلام الشخصيات وأنت تلعب. على الكمبيوتر والتلفاز.</p>
+    <div class="cta">
+      <a class="btn primary" id="dlPc" href="#request" data-t="dl_pc">حمّل البرنامج للكمبيوتر</a>
+      <button class="btn ghost" id="dlTv" type="button" data-t="dl_tv">تطبيق التلفاز والجوال</button>
+    </div>
+    <p class="meta"><span id="ver"></span> <button type="button" id="smartBtn" data-t="smart">ويندوز يقول «تم منع التطبيق»؟</button></p>
+  </div>
+  <div class="mark"><img src="brand.webp" alt="شعار RHS LABS" width="560" height="560"></div>
+</div>
+
+<div class="sadu" role="presentation"></div>
+
+<section id="games" class="wrap">
+  <h2 data-t="games_t">ألعاب صارت بالعربي</h2>
+  <p class="sub"><span data-t="games_p">تُعرَّب بالكامل: القوائم والمهمات والحوارات. وأي لعبة غيرها يترجمها البرنامج مباشرة على الشاشة.</span> <span class="count" id="gamesCount"></span></p>
+  <input class="search" id="gameSearch" type="search" data-tp="search" placeholder="ابحث عن لعبة" aria-label="ابحث عن لعبة">
+  <ul class="games" id="gamesList"></ul>
+</section>
+
+<section class="wrap" id="how">
+  <h2 data-t="how_t">ثلاث خطوات</h2>
+  <p class="sub" data-t="how_p">لا إعدادات، ولا ملفات تنقلها بنفسك.</p>
+  <ol class="steps">
+    <li><h3 data-t="s1_t">حمّل البرنامج</h3><p data-t="s1_p">ثبّته وأنشئ حسابك من داخل البرنامج.</p></li>
+    <li><h3 data-t="s2_t">اختر لعبتك</h3><p data-t="s2_p">يجد البرنامج ألعابك المثبّتة بنفسه.</p></li>
+    <li><h3 data-t="s3_t">اضغط «العب بالعربي»</h3><p data-t="s3_p">يعرّب اللعبة ويشغّلها. وإذا تحدّثت اللعبة يتحدّث التعريب معها.</p></li>
+  </ol>
+</section>
+
+<div class="sadu thin" role="presentation"></div>
+
+<section id="request" class="wrap">
+  <div class="request">
+    <div>
+      <h2 data-t="req_t">لعبتك غير موجودة؟</h2>
+      <p class="sub" data-t="req_p">اطلبها هنا ولو لم يكن عندك البرنامج. الطلبات الأكثر تُعرَّب أولاً. لا نطلب اسمك ولا بريدك.</p>
+    </div>
+    <form id="reqForm" novalidate>
+      <label for="reqName" data-t="req_name">اسم اللعبة</label>
+      <input id="reqName" name="name" required minlength="2" maxlength="80" autocomplete="off">
+      <label for="reqSteam" data-t="req_steam">رابط اللعبة في Steam (اختياري)</label>
+      <input id="reqSteam" name="steam" inputmode="url" dir="ltr" placeholder="https://store.steampowered.com/app/...">
+      <p class="hint" data-t="req_hint">يساعدنا الرابط على معرفة اللعبة بالضبط.</p>
+      <div id="ts" style="margin:0 0 14px"></div>
+      <button class="btn primary" id="reqBtn" type="submit" data-t="req_send">أرسل الطلب</button>
+      <p id="reqMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <h2 data-t="faq_t">أسئلة</h2>
+  <details><summary data-t="q1">هل البرنامج مجاني؟</summary><p data-t="a1">نعم، التحميل والتعريب مجانيان.</p></details>
+  <details><summary data-t="q2">هل يعمل مع الألعاب الأونلاين؟</summary><p data-t="a2">لا يعدّل البرنامج ملفات الألعاب المحمية من الغش ولا الأونلاين حفاظاً على حسابك. يمكنك فيها استخدام الترجمة على الشاشة فقط.</p></details>
+  <details><summary data-t="q3">ماذا لو تحدّثت اللعبة؟</summary><p data-t="a3">يلاحظ البرنامج التحديث ويعرّب الجديد وحده، ويحفظ ما عرّبه سابقاً.</p></details>
+  <details><summary data-t="q4">هل أستطيع إلغاء التعريب؟</summary><p data-t="a4">نعم، بزر واحد في البرنامج، وتعود اللعبة كما كانت.</p></details>
+  <details><summary data-t="q5">ما الأجهزة التي يعمل عليها؟</summary><p data-t="a5">ويندوز 10 و11 للكمبيوتر، وتطبيق للتلفاز وأجهزة أندرويد للعب عن بُعد من البلايستيشن.</p></details>
+</section>
+</main>
+
+<div class="wrap">
+<footer>
+  <span>© <span id="yr"></span> RHS LABS · Rayan H. Alshammari</span>
+  <span><span class="dot" id="statusDot"></span><span id="statusText" data-t="st_check">نتحقق من الخدمة…</span></span>
+  <span><a href="#privacy" id="privLink" data-t="privacy">الخصوصية</a></span>
+</footer>
+</div>
+</div>
+
+<dialog id="smartDlg">
+  <h3 data-t="smart_t">إذا ظهرت رسالة «Windows protected your PC»</h3>
+  <ol>
+    <li data-t="smart_1">اضغط «More info» (معلومات إضافية).</li>
+    <li data-t="smart_2">اضغط «Run anyway» (تشغيل على أي حال).</li>
+  </ol>
+  <p data-t="smart_p" style="color:var(--taupe)">تظهر لأن البرنامج جديد على ويندوز، والبرنامج موقّع ومفحوص.</p>
+  <form method="dialog"><button class="btn ghost" data-t="close">إغلاق</button></form>
+</dialog>
+
+<dialog id="tvDlg">
+  <h3 data-t="tv_t">تطبيق RHS Console</h3>
+  <p data-t="tv_p" style="color:var(--taupe)">للتلفاز (Android TV وGoogle TV) والجوال. امسح الرمز أو حمّل من الرابط.</p>
+  <img class="qr" id="tvQr" alt="QR">
+  <p style="text-align:center"><a id="tvLink" class="btn primary" href="#" rel="noopener" data-t="tv_dl">تحميل التطبيق</a></p>
+  <form method="dialog"><button class="btn ghost" data-t="close">إغلاق</button></form>
+</dialog>
+
+<dialog id="privDlg">
+  <h3 data-t="priv_t">الخصوصية</h3>
+  <p data-t="priv_p" style="color:var(--taupe)">الموقع لا يستخدم ملفات تعريف ولا أدوات تتبّع. طلب اللعبة يحفظ اسم اللعبة فقط، مع بصمة مشفّرة للشبكة لمنع الإزعاج (لا نحفظ عنوانك)، وتُحذف بعد ستة أشهر.</p>
+  <form method="dialog"><button class="btn ghost" data-t="close">إغلاق</button></form>
+</dialog>
+
+<script>
+"use strict";
+// ---- set in one place: the project's public address and key (the key only lets the site read public settings) ----
+const SUPA = "https://ewpsvmajjezdomszoivt.supabase.co";
+const KEY = "sb_publishable_I3s1fEjnS3tq6FiY9cooRg__CiHXYZ7";
+const POW_ZEROS = 5;
+const TURNSTILE_SITEKEY = "";   // optional: the free Cloudflare Turnstile site key (then set TURNSTILE_SECRET on the server)
+const FALLBACK_GAMES = [{name: "Police Chief Simulator"}];
+
+const EN = {
+  nav_games:"Games", nav_request:"Request a game", nav_faq:"FAQ",
+  hero_t:"Your games,<br>in Arabic.", hero_p:"One app that arabizes game text and translates what characters say while you play. On PC and TV.",
+  dl_pc:"Download for PC", dl_tv:"TV & phone app", smart:"Windows says “app blocked”?",
+  games_t:"Games now in Arabic", games_p:"Fully arabized: menus, missions and dialogue. Any other game is translated live on screen.",
+  search:"Search a game", how_t:"Three steps", how_p:"No settings, no files to move yourself.",
+  s1_t:"Download the app", s1_p:"Install it and create your account inside the app.", s2_t:"Pick your game", s2_p:"The app finds your installed games by itself.",
+  s3_t:"Press “Play in Arabic”", s3_p:"It arabizes the game and starts it. When the game updates, the Arabic follows.",
+  req_t:"Your game is missing?", req_p:"Ask for it here, even without the app. The most requested games come first. We never ask for your name or e-mail.",
+  req_name:"Game name", req_steam:"Steam link (optional)", req_hint:"The link tells us exactly which game.", req_send:"Send request",
+  faq_t:"FAQ", q1:"Is it free?", a1:"Yes, downloading and arabizing are free.", q2:"Does it work with online games?",
+  a2:"The app never changes files of online or anti-cheat protected games, to keep your account safe. Use on-screen translation there.",
+  q3:"What if the game updates?", a3:"The app notices, arabizes the new text by itself and keeps what it already did.",
+  q4:"Can I remove the Arabic?", a4:"Yes, with one button; the game goes back to how it was.", q5:"Which devices?",
+  a5:"Windows 10 and 11, plus an app for TVs and Android devices for PlayStation Remote Play.",
+  st_check:"Checking the service…", st_up:"Service is running", st_down:"Service is busy right now", privacy:"Privacy",
+  smart_t:"If you see “Windows protected your PC”", smart_1:"Click “More info”.", smart_2:"Click “Run anyway”.",
+  smart_p:"It appears because the app is new to Windows; the app is signed and scanned.", close:"Close",
+  tv_t:"RHS Console app", tv_p:"For Android TV, Google TV and phones. Scan the code or use the link.", tv_dl:"Download the app",
+  priv_t:"Privacy", priv_p:"No cookies and no trackers. A game request keeps only the game's name and a hashed network fingerprint against spam (never your address), deleted after six months.",
+  soon_t:"Coming soon", soon_p:"The website is being prepared. The app itself works now.",
+  sending:"Sending…", sent:"Thank you, your request was received.", e_name:"Type the game's name (2 letters or more).",
+  e_limit:"You have sent enough requests today. Thank you.", e_closed:"Requests are paused right now.", e_other:"It did not go through. Try again in a minute.",
+  ready:"Ready", added:"New"
+};
+const AR = {search:"ابحث عن لعبة", sending:"جارٍ الإرسال…", sent:"شكراً، وصل طلبك.", e_name:"اكتب اسم اللعبة (حرفان أو أكثر).", e_limit:"أرسلت ما يكفي من الطلبات اليوم. شكراً لك.",
+  e_closed:"الطلبات متوقفة مؤقتاً.", e_other:"لم يصل الطلب. حاول بعد دقيقة.", st_up:"الخدمة تعمل", st_down:"الخدمة مشغولة الآن", ready:"جاهزة", added:"جديدة"};
+const AR_TEXT = {};
+document.querySelectorAll("[data-t]").forEach(el => AR_TEXT[el.dataset.t] = el.innerHTML);
+let lang = "ar";
+try { if ((localStorage.getItem("rhs_lang") || "") === "en") lang = "en"; } catch (e) {}
+const t = k => lang === "en" ? (EN[k] || AR_TEXT[k] || AR[k] || k) : (AR_TEXT[k] || AR[k] || k);
+
+function applyLang(){
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = t(el.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(el => { el.placeholder = t(el.dataset.tp); el.setAttribute("aria-label", t(el.dataset.tp)); });
+  document.getElementById("langBtn").textContent = lang === "en" ? "العربية" : "English";
+  renderGames();
+}
+document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "ar" : "en"; try { localStorage.setItem("rhs_lang", lang); } catch (e) {} applyLang(); };
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// ---- data from the app (the founder controls it there) ----
+let GAMES = FALLBACK_GAMES.slice();
+async function rest(path){
+  const r = await fetch(SUPA + "/rest/v1/" + path, {headers: {apikey: KEY, Authorization: "Bearer " + KEY}});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderGames(){
+  const q = (document.getElementById("gameSearch").value || "").trim().toLowerCase();
+  const weekAgo = Date.now() - 7 * 864e5;
+  const rows = GAMES.filter(g => !q || String(g.name).toLowerCase().includes(q));
+  document.getElementById("gamesList").innerHTML = rows.map(g => {
+    const fresh = g.at && Date.parse(g.at) > weekAgo;
+    return `<li><span class="name" dir="auto">${esc(g.name)}</span><span class="state${fresh ? " new" : ""}">${t(fresh ? "added" : "ready")}</span></li>`;
+  }).join("");
+  document.getElementById("gamesCount").textContent = GAMES.length ? `(${GAMES.length.toLocaleString(lang === "en" ? "en" : "ar")})` : "";
+}
+document.getElementById("gameSearch").addEventListener("input", renderGames);
+
+function safeUrl(u){ return /^https:\/\/[^\s"'<>]+$/.test(String(u || "")) ? u : ""; }
+
+async function load(){
+  const preview = new URLSearchParams(location.search).has("preview");
+  let cfg = null;
+  try { cfg = (await rest("site_config?id=eq.1&select=*"))[0] || null; setStatus(true); }
+  catch (e) { setStatus(false); }
+  if (cfg && !cfg.public && !preview){
+    document.getElementById("site").hidden = true; document.getElementById("soon").hidden = false;
+  }
+  if (cfg && cfg.notice){ const n = document.getElementById("notice"); n.textContent = cfg.notice; n.hidden = false; }
+  if (cfg){
+    const dl = safeUrl(cfg.download_url);
+    if (dl) document.getElementById("dlPc").href = dl;
+    if (cfg.version) document.getElementById("ver").textContent = (lang === "en" ? "Version " : "الإصدار ") + cfg.version + " ·";
+    tvUrl = safeUrl(cfg.apk_url) || tvUrl;
+    if (!cfg.requests_on) document.getElementById("request").hidden = true;
+    const list = Array.isArray(cfg.games) ? cfg.games.filter(g => g && g.name) : [];
+    if (list.length) GAMES = list.map(g => ({name: String(g.name).slice(0, 120), at: g.at || ""}));
+  }
+  try {
+    const packs = await rest("game_packs?select=game_name,published_at&order=published_at.desc&limit=300");
+    const have = new Set(GAMES.map(g => String(g.name).toLowerCase()));
+    for (const p of packs) if (!have.has(String(p.game_name).toLowerCase())) GAMES.push({name: p.game_name, at: p.published_at});
+  } catch (e) {}
+  renderGames();
+}
+function setStatus(up){
+  document.getElementById("statusDot").className = "dot " + (up ? "up" : "down");
+  const s = document.getElementById("statusText"); s.dataset.t = up ? "st_up" : "st_down"; s.textContent = t(s.dataset.t);
+}
+
+// ---- dialogs ----
+let tvUrl = "https://raw.githubusercontent.com/RayH7/rhs-console/main/RHS-Console.apk";
+document.getElementById("smartBtn").onclick = () => document.getElementById("smartDlg").showModal();
+document.getElementById("privLink").onclick = e => { e.preventDefault(); document.getElementById("privDlg").showModal(); };
+document.getElementById("dlTv").onclick = () => {
+  document.getElementById("tvLink").href = tvUrl;
+  const img = document.getElementById("tvQr");
+  if (!img.src) img.src = qrDataUrl(tvUrl);
+  document.getElementById("tvDlg").showModal();
+};
+
+// ---- request a game: a small proof of work instead of a captcha account ----
+async function sha256hex(s){
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function work(name){
+  const stamp = Date.now(), want = "0".repeat(POW_ZEROS);
+  for (let n = 0; n < 5e7; n++){
+    if ((await sha256hex(`${stamp}:${name}:${n}`)).startsWith(want)) return {stamp, nonce: String(n)};
+    if (n % 4000 === 0) await new Promise(r => setTimeout(r));
+  }
+  throw new Error("pow");
+}
+document.getElementById("reqForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = document.getElementById("reqMsg"), btn = document.getElementById("reqBtn");
+  const name = document.getElementById("reqName").value.replace(/[\u0000-\u001f<>]/g, "").trim();
+  const steam = document.getElementById("reqSteam").value.trim();
+  if (name.length < 2 || name.length > 80){ msg.className = "err"; msg.textContent = t("e_name"); return; }
+  btn.disabled = true; msg.className = ""; msg.textContent = t("sending");
+  try {
+    const p = await work(name);
+    const r = await fetch(SUPA + "/functions/v1/site-request", {method: "POST",
+      headers: {"Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY},
+      body: JSON.stringify({name, steam, nonce: p.nonce, stamp: p.stamp, turnstile: tsToken})});
+    const doc = await r.json().catch(() => ({}));
+    if (r.ok && doc.ok){ msg.className = "ok"; msg.textContent = t("sent"); e.target.reset(); }
+    else { msg.className = "err"; msg.textContent = t(doc.error === "limit" ? "e_limit" : doc.error === "closed" ? "e_closed" : doc.error === "name" ? "e_name" : "e_other"); }
+  } catch (err) { msg.className = "err"; msg.textContent = t("e_other"); }
+  btn.disabled = false;
+});
+
+// ---- optional Cloudflare Turnstile (loaded only when a site key is set) ----
+let tsToken = "";
+if (TURNSTILE_SITEKEY){
+  window.rhsTs = () => turnstile.render("#ts", {sitekey: TURNSTILE_SITEKEY, theme: "dark", callback: tok => { tsToken = tok; }});
+  const sc = document.createElement("script");
+  sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=rhsTs&render=explicit"; sc.async = true;
+  document.head.appendChild(sc);
+}
+
+// ---- QR code (small, self-contained: byte mode, error level M, versions 1-10) ----
+function qrDataUrl(text){
+  const cvs = document.createElement("canvas"), m = qrMatrix(text), n = m.length, s = 6, q = 4;
+  cvs.width = cvs.height = (n + q * 2) * s;
+  const c = cvs.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cvs.width, cvs.height); c.fillStyle = "#17110D";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) c.fillRect((x + q) * s, (y + q) * s, s, s);
+  return cvs.toDataURL("image/png");
+}
+function qrMatrix(text){
+  const data = [...new TextEncoder().encode(text)];
+  // [total codewords, ec per block, blocks] for level M, versions 1..10
+  const T = [[26,10,1],[44,16,1],[70,26,1],[100,18,2],[134,24,2],[172,16,4],[196,18,4],[242,22,4],[292,22,5],[346,26,5]];
+  let v = 0; while (v < 10){ const [tot, ec, bl] = T[v]; if (tot - ec * bl - 2 - (v >= 9 ? 1 : 0) >= data.length) break; v++; }
+  if (v >= 10) throw new Error("too long");
+  const [tot, ecn, blocks] = T[v], ver = v + 1, size = ver * 4 + 17, dataCw = tot - ecn * blocks;
+  const bits = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  put(4, 4); put(data.length, ver >= 10 ? 16 : 8); data.forEach(b => put(b, 8)); put(0, Math.min(4, dataCw * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let p = 0; cw.length < dataCw; p++) cw.push(p % 2 ? 0x11 : 0xEC);
+  const EXP = [], LOG = []; let x = 1; for (let i = 0; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  let gen = [1]; for (let i = 0; i < ecn; i++){ const g = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { g[j] ^= c; g[j + 1] ^= mul(c, EXP[i]); }); gen = g; }
+  const ecOf = d => { const r = d.concat(new Array(ecn).fill(0)); for (let i = 0; i < d.length; i++){ const f = r[i]; if (f) gen.forEach((g, j) => r[i + j] ^= mul(g, f)); } return r.slice(d.length); };
+  const short = Math.floor(dataCw / blocks), longN = dataCw % blocks, dBlocks = [], eBlocks = [];
+  for (let b = 0, o = 0; b < blocks; b++){ const len = short + (b >= blocks - longN ? 1 : 0); const d = cw.slice(o, o + len); o += len; dBlocks.push(d); eBlocks.push(ecOf(d)); }
+  const final = []; for (let i = 0; i <= short; i++) dBlocks.forEach(d => { if (i < d.length) final.push(d[i]); });
+  for (let i = 0; i < ecn; i++) eBlocks.forEach(e => final.push(e[i]));
+  const M = Array.from({length: size}, () => new Array(size).fill(null)), F = Array.from({length: size}, () => new Array(size).fill(false));
+  const set = (r, c, val) => { M[r][c] = val; F[r][c] = true; };
+  const finder = (r, c) => { for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++){ const y = r + i, xx = c + j; if (y < 0 || xx < 0 || y >= size || xx >= size) continue;
+    set(y, xx, (i >= 0 && i <= 6 && (j === 0 || j === 6)) || (j >= 0 && j <= 6 && (i === 0 || i === 6)) || (i >= 2 && i <= 4 && j >= 2 && j <= 4)); } };
+  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+  for (let i = 8; i < size - 8; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const AL = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]][v];
+  for (const r of AL) for (const c of AL){ if (F[r][c]) continue; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) set(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1); }
+  for (let i = 0; i < 9; i++){ if (!F[8][i]) set(8, i, false); if (!F[i][8]) set(i, 8, false); }
+  for (let i = 0; i < 8; i++){ set(8, size - 1 - i, false); set(size - 1 - i, 8, false); }
+  set(size - 8, 8, true);
+  if (ver >= 7){ let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25); const vb = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++){ const b = (vb >> i) & 1, a = Math.floor(i / 3), c = size - 11 + i % 3; set(a, c, !!b); set(c, a, !!b); } }
+  const stream = []; final.forEach(b => { for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1); });
+  let k = 0;
+  for (let col = size - 1; col > 0; col -= 2){ if (col === 6) col--; for (let i = 0; i < size; i++){ const up = ((size - 1 - col) >> 1) % 2 === 0;
+    const r = up ? size - 1 - i : i; for (const c of [col, col - 1]) if (!F[r][c]){ M[r][c] = !!(stream[k++] || 0); } } }
+  const masks = [(r,c)=>(r+c)%2===0,(r)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>(r*c)%2+(r*c)%3===0,(r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0];
+  const fmtBits = mk => { let d = (0 << 3) | mk, rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537); return ((d << 10) | rem) ^ 0x5412; };
+  let best = null, bestScore = 1e9;
+  for (let mk = 0; mk < 8; mk++){
+    const G = M.map((row, r) => row.map((val, c) => F[r][c] ? val : val !== masks[mk](r, c)));
+    const fb = fmtBits(mk);
+    for (let i = 0; i < 15; i++){ const b = !!((fb >> i) & 1);
+      if (i < 6) G[i][8] = b; else if (i < 8) G[i + 1][8] = b; else G[size - 15 + i][8] = b;
+      if (i < 8) G[8][size - 1 - i] = b; else if (i < 9) G[8][15 - i - 1 + 1 - 1] = b; else G[8][15 - i - 1] = b; }
+    let score = 0; for (let r = 0; r < size; r++){ let run = 1; for (let c = 1; c < size; c++){ if (G[r][c] === G[r][c - 1]){ run++; if (run === 5) score += 3; else if (run > 5) score++; } else run = 1; } }
+    for (let c = 0; c < size; c++){ let run = 1; for (let r = 1; r < size; r++){ if (G[r][c] === G[r - 1][c]){ run++; if (run === 5) score += 3; else if (run > 5) score++; } else run = 1; } }
+    if (score < bestScore){ bestScore = score; best = G; }
+  }
+  return best;
+}
+
+applyLang();
+load();
+</script>
+</body>
+</html>
