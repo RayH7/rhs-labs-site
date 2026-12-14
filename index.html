@@ -122,6 +122,11 @@ footer a{color:var(--taupe)}
 .soon img{width:min(320px,70vw)}
 .soon h1{font:600 clamp(2.2rem,6vw,3.6rem) var(--display);margin:24px 0 8px}
 .soon p{color:var(--taupe);margin:0}
+.soon .offer{list-style:none;padding:0;margin:36px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;text-align:start}
+.soon .offer li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.02)}
+.soon .offer b{display:block;color:var(--bone);font-size:1.05rem;margin-bottom:4px}
+.soon .offer span{color:var(--taupe);font-size:.95rem}
+@media (max-width:640px){.soon .offer{grid-template-columns:1fr}}
 
 dialog{background:var(--earth);color:var(--bone);border:1px solid var(--line);border-radius:18px;max-width:520px;padding:28px}
 dialog::backdrop{background:rgba(10,7,5,.7)}
@@ -147,6 +152,14 @@ dialog li{margin:6px 0}
     <img src="brand.webp" alt="RHS LABS">
     <h1 data-t="soon_t">قريباً</h1>
     <p data-t="soon_p">نجهّز الموقع. البرنامج نفسه يعمل الآن.</p>
+    <ul class="offer">
+      <li><b data-t="o1t">ألعابك بالعربي كاملة</b><span data-t="o1p">القوائم والمهمات والحوارات تُعرَّب قبل أن تبدأ اللعب.</span></li>
+      <li><b data-t="o2t">تبقى معرّبة دون البرنامج</b><span data-t="o2p">التعريب يُحفظ داخل اللعبة، فتلعبها بالعربي ولو أغلقت البرنامج أو انقطع الإنترنت.</span></li>
+      <li><b data-t="o3t">ترجمة مباشرة لأي لعبة</b><span data-t="o3p">الكلام والنصوص على الشاشة تظهر بالعربية أثناء اللعب.</span></li>
+      <li><b data-t="o4t">آمن على حسابك</b><span data-t="o4p">لا يغيّر ملفات الألعاب المحمية من الغش، ويُزال التعريب بضغطة واحدة.</span></li>
+      <li><b data-t="o5t">التلفاز والجوال</b><span data-t="o5p">تطبيق RHS Console لأجهزة أندرويد والتلفاز مع PlayStation Remote Play.</span></li>
+      <li><b data-t="o6t">مجاني</b><span data-t="o6p">التحميل والتعريب دون أي رسوم.</span></li>
+    </ul>
   </div>
 </div>
 
@@ -288,6 +301,12 @@ const EN = {
   tv_t:"RHS Console app", tv_p:"For Android TV, Google TV and phones. Scan the code or use the link.", tv_dl:"Download the app",
   priv_t:"Privacy", priv_p:"No cookies and no trackers. A game request keeps only the game's name and a hashed network fingerprint against spam (never your address), deleted after six months.",
   soon_t:"Coming soon", soon_p:"The website is being prepared. The app itself works now.",
+  o1t:"Your games fully in Arabic", o1p:"Menus, quests and dialogue are arabized before you start playing.",
+  o2t:"Stays Arabic without the app", o2p:"The Arabic is kept inside the game, so it plays in Arabic even with the app closed or offline.",
+  o3t:"Live translation for any game", o3p:"Speech and on-screen text appear in Arabic while you play.",
+  o4t:"Safe for your account", o4p:"Never touches anti-cheat protected games, and the Arabic is removed with one button.",
+  o5t:"TV and phone", o5p:"The RHS Console app for Android and TVs, with PlayStation Remote Play.",
+  o6t:"Free", o6p:"Downloading and arabizing cost nothing.",
   sending:"Sending…", sent:"Thank you, your request was received.", e_name:"Type the game's name (2 letters or more).",
   e_limit:"You have sent enough requests today. Thank you.", e_closed:"Requests are paused right now.", e_other:"It did not go through. Try again in a minute.",
   ready:"Ready", added:"New"
