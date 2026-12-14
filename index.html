@@ -122,11 +122,11 @@ footer a{color:var(--taupe)}
 .soon img{width:min(320px,70vw)}
 .soon h1{font:600 clamp(2.2rem,6vw,3.6rem) var(--display);margin:24px 0 8px}
 .soon p{color:var(--taupe);margin:0}
-.soon .offer{list-style:none;padding:0;margin:36px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;text-align:start}
-.soon .offer li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.02)}
-.soon .offer b{display:block;color:var(--bone);font-size:1.05rem;margin-bottom:4px}
-.soon .offer span{color:var(--taupe);font-size:.95rem}
-@media (max-width:640px){.soon .offer{grid-template-columns:1fr}}
+.offer{list-style:none;padding:0;margin:36px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;text-align:start}
+.offer li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.02)}
+.offer b{display:block;color:var(--bone);font-size:1.05rem;margin-bottom:4px}
+.offer span{color:var(--taupe);font-size:.95rem}
+@media (max-width:640px){.offer{grid-template-columns:1fr}}
 /* projector: the app's story told on a screen, one scene at a time */
 .proj{position:relative;max-width:820px;margin:34px auto 0;padding-top:46px}
 .proj .beam{position:absolute;top:0;left:50%;width:120%;height:100%;transform:translateX(-50%);pointer-events:none;
@@ -251,6 +251,7 @@ dialog li{margin:6px 0}
 <header class="wrap top">
   <a class="brand" href="#"><img src="favicon.png" alt="">RHS LABS</a>
   <nav>
+    <a class="hide-sm" href="#features" data-t="nav_feat">المميزات</a>
     <a class="hide-sm" href="#games" data-t="nav_games">الألعاب</a>
     <a class="hide-sm" href="#request" data-t="nav_request">اطلب لعبة</a>
     <a class="hide-sm" href="#faq" data-t="nav_faq">أسئلة</a>
@@ -273,6 +274,18 @@ dialog li{margin:6px 0}
 </div>
 
 <div class="sadu" role="presentation"></div>
+
+<section id="features" class="wrap">
+  <h2 data-t="feat_t">ماذا يقدّم البرنامج؟</h2>
+    <ul class="offer">
+      <li><b data-t="f1t">ترجمة فورية لما تسمعه</b><span data-t="f1p">الأفلام والمقاطع والبث والاجتماعات: الكلام يظهر بالعربي على الشاشة لحظة قوله.</span></li>
+      <li><b data-t="f2t">اقرأ أي شاشة بالعربي</b><span data-t="f2p">البرامج والمواقع والقوائم: يترجم البرنامج النص الظاهر أمامك.</span></li>
+      <li><b data-t="f3t">ألعابك معرّبة كاملة</b><span data-t="f3p">القوائم والمهمات والحوارات، وتبقى بالعربي حتى لو أغلقت البرنامج أو انقطع الإنترنت.</span></li>
+      <li><b data-t="f4t">اكتب بالعربي، تُرسل بالإنجليزي</b><span data-t="f4p">في الشات والدردشة: تكتب رسالتك بالعربي فتُلصق مترجمة.</span></li>
+      <li><b data-t="f5t">التلفاز والجوال</b><span data-t="f5p">تطبيق RHS Console لأجهزة أندرويد والتلفاز مع PlayStation Remote Play.</span></li>
+      <li><b data-t="f6t">مجاني وآمن</b><span data-t="f6p">دون رسوم، ولا يغيّر ملفات الألعاب المحمية من الغش، ويُزال التعريب بضغطة.</span></li>
+    </ul>
+</section>
 
 <section id="games" class="wrap">
   <h2 data-t="games_t">ألعاب صارت بالعربي</h2>
@@ -397,6 +410,13 @@ const EN = {
   o4t:"Write in Arabic, send in English", o4p:"In any chat: type your message in Arabic and it is pasted translated.",
   o5t:"TV and phone", o5p:"The RHS Console app for Android and TVs, with PlayStation Remote Play.",
   o6t:"Free and safe", o6p:"No fees, never touches anti-cheat protected games, and the Arabic is removed with one button.",
+  f1t:"Live translation of what you hear", f1p:"Films, clips, streams and meetings: speech appears in Arabic on screen as it is spoken.",
+  f2t:"Read any screen in Arabic", f2p:"Programs, websites and menus: the app translates the text in front of you.",
+  f3t:"Your games fully in Arabic", f3p:"Menus, quests and dialogue, and they stay Arabic even with the app closed or offline.",
+  f4t:"Write in Arabic, send in English", f4p:"In any chat: type your message in Arabic and it is pasted translated.",
+  f5t:"TV and phone", f5p:"The RHS Console app for Android and TVs, with PlayStation Remote Play.",
+  f6t:"Free and safe", f6p:"No fees, never touches anti-cheat protected games, and the Arabic is removed with one button.",
+  feat_t:"What the app does", nav_feat:"Features",
   sending:"Sending…", sent:"Thank you, your request was received.", e_name:"Type the game's name (2 letters or more).",
   e_limit:"You have sent enough requests today. Thank you.", e_closed:"Requests are paused right now.", e_other:"It did not go through. Try again in a minute.",
   ready:"Ready", added:"New"
