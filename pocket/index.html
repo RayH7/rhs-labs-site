@@ -1,0 +1,59 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101013"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RYLTO">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://ewpsvmajjezdomszoivt.supabase.co https://translate.googleapis.com https://api.mymemory.translated.net https://cdn.jsdelivr.net data: blob:; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RYLTO • معك</title><link rel="stylesheet" href="app.css"></head>
+<body><main><header><img alt="" src="icon-192.png" width="78" height="78">RYLTO</header>
+<h1>وش تبي تترجم؟</h1>
+<div id="news" hidden role="status"></div>
+<nav><button data-page="play" aria-pressed="true">السوني</button><button data-page="talk" aria-pressed="false">المحادثة</button><button data-page="watch" aria-pressed="false">السينما</button><button data-page="guide" aria-pressed="false">جهازي</button></nav>
+
+<section id="play">
+<h2>ترجم السوني من جوالك</h2>
+<p class="lead">حط جوالك جنب الشاشة: يسمع اللعبة ويطلع لك الكلام بالسعودي، أو صوّر الشاشة ويترجم اللي مكتوب فيها.</p>
+<label>لغة اللعبة<select id="gameLang"><option value="en">الإنجليزية</option><option value="ja">اليابانية</option><option value="fr">الفرنسية</option><option value="es">الإسبانية</option><option value="de">الألمانية</option><option value="it">الإيطالية</option><option value="ko">الكورية</option><option value="zh">الصينية</option><option value="ru">الروسية</option><option value="pt">البرتغالية</option></select></label>
+<div class="pair"><button class="gold" id="listen">اسمع اللعبة</button><button id="shoot">صوّر الشاشة</button></div>
+<input type="file" id="shot" accept="image/*" capture="environment" hidden>
+<div id="camBox" hidden><video id="cam" playsinline muted></video><div class="pair"><button class="gold" id="grab">ترجم اللي بالشاشة</button><button id="camOff">سكّر الكاميرا</button></div><label class="check"><input type="checkbox" id="autoGrab"> ترجمة تلقائية كل ٥ ثواني</label></div>
+<div id="stage"><output id="live" dir="rtl" aria-live="polite"></output><small id="heard" dir="auto"></small></div>
+<div class="pair"><label class="check"><input type="checkbox" id="dub"> اقرأ الترجمة بصوت</label><button id="bigView">شاشة كاملة</button></div>
+<p id="playNote">«اسمع اللعبة» يستخدم المايك. «صوّر الشاشة» يقرأ النص من الصورة على جوالك.</p>
+<details><summary>طرق ثانية تترجم فيها السوني</summary>
+<p><b>جوال أندرويد أو تلفزيون:</b> تطبيق RHS Console يشغّل البلايستيشن عن بعد والترجمة تطلع على اللعب نفسه.</p>
+<p><b>الكمبيوتر:</b> شغّل RYLTO على الكمبيوتر مع التشغيل عن بعد، وفعّل «ريموت من أي مكان» من الإعدادات وامسح الرمز: تشوف الترجمة وتتحكّم بالبرنامج من جوالك.</p><a href="remote.html">افتح ريموت الكمبيوتر</a></details>
+</section>
+
+<section id="talk" hidden>
+<h2>قلها بلغتهم</h2>
+<label>لغة المحادثة<select id="language"><option value="en">الإنجليزية</option><option value="fr">الفرنسية</option><option value="es">الإسبانية</option><option value="de">الألمانية</option><option value="tr">التركية</option><option value="ja">اليابانية</option><option value="ko">الكورية</option><option value="zh">الصينية</option><option value="it">الإيطالية</option><option value="ru">الروسية</option><option value="pt">البرتغالية</option><option value="hi">الهندية</option><option value="ur">الأردية</option><option value="fa">الفارسية</option><option value="id">الإندونيسية</option></select></label>
+<button id="swap">من العربي إلى الإنجليزية ⇄</button>
+<label for="phrase">اكتب أو تكلّم</label><textarea dir="auto" id="phrase" rows="2" maxlength="600" placeholder="وين المحطة؟"></textarea>
+<div class="pair"><button class="gold" id="translate">ترجم</button><button id="mic">تكلّم</button></div>
+<div id="examples"></div>
+<output id="result" dir="auto" aria-live="polite"></output>
+<div class="row3"><button id="read" disabled>اسمعها</button><button id="show" disabled>اعرضها له</button><button id="copy" disabled>انسخ</button></div>
+<p id="note"></p>
+<details id="histBox"><summary>آخر الترجمات</summary><ol id="hist"></ol><button id="clearHist">امسح السجل</button></details>
+</section>
+
+<section id="watch" hidden><h2>سينما خاصة</h2>
+<label>المقطع من جهازك<input type="file" id="film" accept="video/*,audio/*"></label>
+<label>ملف الترجمة<input type="file" id="sub" accept=".srt,.vtt"></label>
+<label class="check"><input type="checkbox" id="subAr"> ملف الترجمة مو عربي؟ ترجمه للعربي</label>
+<video id="video" controls playsinline preload="metadata"></video>
+<output id="cue" dir="auto" aria-live="polite"></output>
+<div class="adjust"><button id="early">قدّم</button><b id="time" dir="ltr">0.00 s</b><button id="late">أخّر</button></div>
+<div class="row3"><button id="font">كبّر الخط</button><button id="back">ارجع ٣٠ ثانية</button><button id="saveSrt" disabled>احفظ العربي</button></div>
+<p id="filmStatus">افتح فيديو وملف SRT أو VTT من جهازك. المقطع ما يطلع من جوالك.</p></section>
+
+<section id="guide" hidden><h2>ثبّته على جوالك</h2>
+<p><b>آيفون:</b> من سفاري اضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
+<p><b>أندرويد:</b> من كروم افتح القائمة واختر «تثبيت التطبيق».</p>
+<h2>ريموت الكمبيوتر</h2><p>شغّل الترجمة ووقفها وغيّر الخط واللهجة من جوالك، حتى لو كنت برا البيت.</p><a href="remote.html">افتح الريموت</a>
+<h2>الصوت</h2><p>إذا ما طلع صوت: ارفع الصوت وتأكد إن زر الصامت بالآيفون مقفّل، وجرّب الزر تحت.</p>
+<button id="testVoice">جرّب الصوت</button><p id="voiceInfo"></p>
+<h2>جاهزية الجهاز</h2><p id="caps"></p><p id="offline" role="status"></p><a href="../index.html#games">مكتبة التعريبات</a><a href="../index.html#request">اطلب تعريب لعبة</a></section>
+<footer>RYLTO &nbsp; / &nbsp; على جهازك</footer></main>
+<div id="full" hidden><output id="fullText" dir="auto"></output><button id="fullClose">رجوع</button></div>
+<script src="app.js"></script></body></html>
