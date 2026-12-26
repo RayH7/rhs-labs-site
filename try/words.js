@@ -3,7 +3,7 @@
 (function(root){
 const W="[\\p{L}\\p{N}_]",esc=s=>s.replace(/[\\^$.*+?()[\]{}|\/]/g,"\\$&"),rx=(s,f)=>new RegExp(s,"u"+(f||""));
 const marks=/[\u064b-\u0652\u0670\u0640]/g,arabic=/[\u0621-\u064a]/;
-let D=null,R={},wordRules,deep,fem,table,sets={},token;
+let D=null,R={},wordRules,deep,bad,fem,table,sets={},token;
 const squeeze=s=>s.trim().split(/\s+/).join(" ");
 const bare=s=>s.replace(marks,"");
 const lead=s=>s.replace(/^[وف]+/,"");
@@ -18,7 +18,7 @@ function use(data){
   for(const k of ["command","thisShe","di","dem","sure","will","iWill","mustNot","not","safe","pastFem","tanween","notSh","notAtAll","laqad","hal","qad","lam","lamCame","la","lan","sa","anAfter","femVerb","fWhat"])R[k]=rx(D[k],"g");
   R.notFine=rx(D.notFine);R.pure=rx(D.pure);
   for(const k of ["tanweenKeep","statsWithNumber","statsCapitals"])sets[k]=new Set(D[k]);
-  deep=D.deep.map(r=>[rx(r[0],"g"),r[1]]);fem=D.fem.map(r=>[rx(r[0],"g"),r[1]]);
+  bad=D.bad.map(r=>[rx(r[0],"g"),r[1]]);deep=D.deep.map(r=>[rx(r[0],"g"),r[1]]);fem=D.fem.map(r=>[rx(r[0],"g"),r[1]]);
   table=D.table.map(r=>({rx:phrase(r[0]),old:r[0],to:r[1],exact:r[2]}));
   wordRules=rx("(?<!"+W+")([وف]?)("+Object.keys(D.words).sort((a,b)=>b.length-a.length).map(esc).join("|")+")(?!"+W+")","g");
   inside=D.plain.map(r=>[rx(r[0],"gi"),r[1]]);
@@ -69,6 +69,7 @@ function toSaudi(text,source=""){
   t=t.split("إذا لم ").join("إذا ما ");
   t=t.replace(R.la,"$1ما ").replace(R.lan,"$1ما راح ");
   t=t.replace(R.sa,(m,a,b)=>{const w="س"+b;return D.saNot.some(x=>w.startsWith(x))||isName(w,source)?m:a+"راح "+b});
+  if(!/monster|beast|creature|brute|fiend/i.test(source))for(const [p,r] of bad)t=t.replace(p,r);
   t=t.replace(R.anAfter,"$1").replace(R.femVerb,"$1 $2ن").replace(R.fWhat,"");
   return squeeze(t).replace(/\s+([؟!،.])/g,"$1");
 }

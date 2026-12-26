@@ -1,6 +1,6 @@
-const CACHE="rylto-try-1";
+const CACHE="rylto-try-11";
 const local=["index.html","remote.html","remote.js","app.js","see.js","words.js","free.js","live.html","live.js","live-mic.js","layout.js","reader-worker.js","voice.js","voice-worker.js","say.js","say.json","voices.bin","saudi.json","app.css","fonts/kufi_medium.ttf","app.webmanifest","icon-192.png","icon-512.png"].map(s=>new URL(s,self.registration.scope).href);
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(local.map(u=>new Request(u,{cache:"reload"}))))));
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(local.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(names=>Promise.all(names.filter(k=>k.startsWith("rylto-try-")&&k!==CACHE).map(k=>caches.delete(k))))));
 // فتحه من المجلد أو برابط بعده ؟ = نفس الصفحة، حتى بدون نت
 const known=request=>{const u=new URL(request.url);u.hash="";if(request.mode==="navigate"){u.search="";if(u.pathname.endsWith("/"))u.pathname+="index.html"}return local.includes(u.href)?u.href:""};

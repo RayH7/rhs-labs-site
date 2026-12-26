@@ -123,7 +123,7 @@ function deviceEar(locale,on){
 
 /* ---------- الشاشة ---------- */
 const NEAR={near:3.2,normal:2.1,far:1.4};
-let mode="off",mic=null,ear=null,sess=null,reply=null,gate=null,guest=store.get("liveLang",""),found="",lineEl=null,lineText="",lineTimer=0,level=0,levelUntil=0,rest=120000,losses=0,turn=0,awake=null;
+let mode="off",mic=null,ear=null,sess=null,reply=null,gate=null,guest=store.get("liveLang",""),found="",lineEl=null,lineText="",lineTimer=0,level=0,levelUntil=0,rest=120000,losses=0,turn=0,awake=null,dead=0;
 const say=s=>{$("state").textContent=s};
 const target=()=>guest||found||"en";
 /* الأرقام تطلع بلون: الغلط فيها يضر */
@@ -164,7 +164,7 @@ async function sharpen(){
     const j=await ask({target:"ar",from:guest||undefined,audio:b64(wav(pcm))},12000);if(!parts.includes(p)||p===now||p.asks!==mine)return;
     const had=p.text.trim().length;setFound(j.text&&j.language);
     if(j.text&&(had<40||j.text.length>had*.4)){p.sure=true;p.text=j.text;show(p)}         // أقصر بكثير = سمع جزء منها، تبقى الأولى
-    else if(!j.text&&had-(p.good||"").length<25){p.sure=true;p.text=p.good||"";if(p.text)show(p);else{p.el?.remove();p.el=null}}   // ضجة بدون كلام
+    else if(!j.text&&(had-(p.good||"").length<25||/^ar/i.test(j.language||""))){p.sure=true;p.text=p.good||"";if(p.text)show(p);else{p.el?.remove();p.el=null}}   // ضجة بدون كلام، أو كلام عربي أصلًا ألّف منه المباشر جملة
   }catch{noSharp=Date.now()+60000}                                          // زحمة: تبقى المباشرة لحالها دقيقة
 }
 function setFound(code){
@@ -178,17 +178,36 @@ function draw(){
 }
 async function openMic(){
   if(mic)return;
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:$("near").value!=="near"}});
-  sound||=new (window.AudioContext||window.webkitAudioContext)();await sound.resume();
-  await (sound.ryltoMic||=sound.audioWorklet.addModule("live-mic.js"));
+  const md=navigator.mediaDevices,ask=setTimeout(()=>{if(mode!=="off")say("إذا طلع لك طلب المايك، اضغط «سماح».")},1200);let stream;
+  try{
+    try{stream=await md.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:$("near").value!=="near"}})}
+    catch(e){if(e.name==="NotFoundError")throw e;await new Promise(r=>setTimeout(r,400));stream=await md.getUserMedia({audio:true})}      // الآيفون أحيانًا يرفض أول مرة وهو مسموح له
+  }finally{clearTimeout(ask)}
+  try{try{await wire(stream)}catch{sound?.close().catch(()=>{});sound=null;soundAt=0;await wire(stream)}}                             // صوت الآيفون يعلق بعد مكالمة أو بعد ما تطلع وترجع: نفتح واحد جديد
+  catch(e){for(const t of stream.getTracks())t.stop();throw e}
+}
+async function wire(stream){
+  sound||=new (window.AudioContext||window.webkitAudioContext)();
+  const soon=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("sound is stuck")),4000))]);
+  await soon(sound.resume());await soon(sound.audioWorklet.addModule("live-mic.js"));
   const src=sound.createMediaStreamSource(stream),node=new AudioWorkletNode(sound,"rylto-mic",{numberOfOutputs:0});src.connect(node);
   node.port.onmessage=e=>onSound(e.data.pcm,e.data.level);
   stream.getAudioTracks()[0].onended=()=>{if(mode!=="off"){stopAll();say("المايك انفصل. اضغط «ابدأ» مرة ثانية.")}};
   mic={stop(){node.port.onmessage=null;src.disconnect();for(const t of stream.getTracks()){t.onended=null;t.stop()}}};
 }
-function closeMic(){mic?.stop();mic=null}
+function closeMic(){mic?.stop();mic=null;dead=0}
+/* السبب الصحيح، مو «اسمح للمايك» على كل شي */
+async function micWhy(e){
+  const phone=/iPhone|iPad|iPod/.test(navigator.userAgent),code=" ("+(e.name||"Error")+")";
+  if(e.name==="NotFoundError")return "ما لقينا مايك بجهازك.";
+  if(e.name!=="NotAllowedError"&&e.name!=="SecurityError")return "المايك ما فتح. سكّر أي مكالمة أو تسجيل صوت، ثم اضغط «ابدأ»."+code;
+  let is="";try{is=(await navigator.permissions.query({name:"microphone"})).state}catch{}
+  if(is==="granted"||/AVAudioSession|CaptureDevice/i.test(e.message||""))return "المايك مسموح لكنه معلّق بجهازك. اقفل المتصفح من البرامج المفتوحة وافتحه من جديد. إذا ما ضبط، أعد تشغيل الجوال."+code;
+  return (phone?"المايك مقفّل على هالصفحة. افتح إعدادات الآيفون، ادخل «التطبيقات» ثم Safari ثم «الميكروفون»، واختر «سؤال». بعدها حدّث الصفحة واضغط «ابدأ».":"المايك مقفّل على هالصفحة. اسمح له من إعدادات المتصفح، ثم حدّث الصفحة واضغط «ابدأ».")+code;
+}
 function onSound(pcm,loud){
   $("meter").firstElementChild.style.transform="scaleX("+Math.min(1,loud*9)+")";
+  dead=loud?0:dead+1;if(dead===40)say("المايك شغّال لكن ما يوصله أي صوت. سكّر أي مكالمة أو سماعة بلوتوث، ثم وقّف وابدأ من جديد.");   // ٤ ثواني صفر تمام: الجهاز ما يعطينا صوت
   const s=mode==="reply"?reply:sess;if(!s)return;
   const {out,end,fresh}=gate.push(pcm,loud);
   if(mode==="listen"&&s.at<2)collect(out,end,fresh);
@@ -234,7 +253,7 @@ async function begin(what){
   sharpen();turn++;const mine=turn;ear?.stop();ear=null;reply?.close();reply=null;endLine();$("heard").textContent="";mode=what;gate=new Gate(what==="reply"?1.6:NEAR[$("near").value],what==="listen"&&$("near").value==="near");draw();
   if(Date.now()>levelUntil)level=0;losses=0;
   if(level>2)return backup();
-  try{await openMic()}catch(e){if(mine===turn){stopAll();say(e.name==="NotFoundError"?"ما لقينا مايك بجهازك.":"اسمح للمايك من إعدادات جهازك، ثم اضغط «ابدأ».")}return}
+  try{await openMic()}catch(e){if(mine===turn){stopAll();const now=turn,why=await micWhy(e);if(now===turn)say(why)}return}
   if(mine!==turn){if(mode==="off")closeMic();return}
   if(what==="listen"){
     guestOff();say("نسمع… خل الجوال قدامك، ومايكه جهة اللي يتكلم.");
@@ -281,5 +300,7 @@ async function tell(t){
 $("addPhrase").onsubmit=e=>{e.preventDefault();const t=$("newPhrase").value.trim();if(!t)return;store.set("livePhrases",[t,...store.get("livePhrases",[]).filter(x=>x!==t)].slice(0,30));$("newPhrase").value="";phrases()};
 addEventListener("visibilitychange",()=>{if(document.hidden&&mode!=="off"){stopAll();say("وقفنا السماع لأنك طلعت من الصفحة.")}});
 addEventListener("online",()=>{if(mode!=="off"&&!sess&&!reply&&!ear)begin(mode)});
+/* نسخة جديدة وصلت وأنت ما لمست شي: نفتحها على طول بدل ما تبقى على القديمة */
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let touched=false;addEventListener("pointerdown",()=>touched=true,{once:true,passive:true});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!touched)location.reload()},{once:true})}
 if("serviceWorker" in navigator&&!window.RyltoLive)navigator.serviceWorker.register("worker.js").catch(()=>{});
 Saudi.ready().catch(()=>{});phrases();draw();

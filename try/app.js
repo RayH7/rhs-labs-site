@@ -103,17 +103,18 @@ $("dub").checked=store.get("dub",false);$("dub").onchange=()=>{store.set("dub",$
 const again=()=>!self.crossOriginIsolated&&!store.get("voiceAgain",false)&&"serviceWorker" in navigator&&location.protocol==="https:";
 function paintVoice(why=""){
   const row=$("voiceRow"),n=$("voiceNote"),b=$("voiceGet"),p=Voice.percent;row.hidden=!Voice.able||!($("dub").checked||p!=null);
-  $("voiceWho").hidden=!Voice.has;$("voiceWho").value=Voice.voiceFor("");
+  $("voiceWho").hidden=!Voice.has;$("voiceTry").hidden=true;$("voiceWho").value=Voice.voiceFor("");
   if(why==="fresh"&&!again())Voice.warm();
   if(p!=null){n.textContent="ينزّل… "+p+"%";b.textContent="وقّف"}
   else if(!Voice.has){n.textContent=why==="space"?"ما فيه مساحة كافية بجوالك.":why==="net"?"انقطع التنزيل. اضغط ويكمّل من مكانه.":"صوت سعودي طبيعي بدل الصوت الآلي، ولكل شخصية صوتها. تنزيل مرة وحدة ("+Voice.TOTAL+" م.ب).";b.textContent="نزّل"}
   else if(Voice.weak){n.textContent=Voice.tired?"جوالك مشغول الحين، فكمّلنا بصوت الجهاز هالمرة.":"جوالك ما يتحمّل الصوت الطبيعي، فرجعنا لصوت الجهاز.";b.textContent="جرّب ثاني"}
   else if(again()){n.textContent="نزل! نفتح الصفحة من جديد ويشتغل.";b.textContent="شغّله"}
-  else{n.textContent=Voice.open?"شغّال، ويشتغل بدون نت.":"جاهز.";b.textContent="احذفه"}
+  else{n.textContent=Voice.preparing?"يجهّز الصوت، ثواني…":Voice.open?"شغّال، ويشتغل بدون نت.":"نزل. اضغط «اسمعه».";b.textContent="احذفه";$("voiceTry").hidden=false}
 }
 Voice.onchange=paintVoice;Voice.boot();
 $("voiceGet").onclick=()=>{if(Voice.percent!=null)Voice.cancel();else if(!Voice.has)Voice.get();else if(Voice.weak)Voice.retry();else if(again()){store.set("voiceAgain",true);location.reload();return}else if(confirm("نحذف الصوت الطبيعي من جوالك؟"))Voice.remove();paintVoice()};
-$("voiceWho").onchange=()=>{store.set("voiceWho",$("voiceWho").value);if(!Voice.say([{text:"هلا والله! أنا بقرأ لك ترجمة ألعابك."}]))paintVoice()};
+$("voiceWho").onchange=()=>{store.set("voiceWho",$("voiceWho").value);hearVoice()};
+const hearVoice=()=>Voice.test("هلا والله! أنا بقرأ لك ترجمة ألعابك.");$("voiceTry").onclick=hearVoice;
 document.addEventListener("pointerdown",()=>{if(Voice.on()&&$("dub").checked){Voice.sound();Voice.warm()}},{passive:true});
 paintVoice();
 function paintDialect(){for(const b of $("dialect").children)b.setAttribute("aria-pressed",String((b.dataset.v==="saudi")===isSaudi()))}
@@ -311,6 +312,8 @@ $("caps").textContent=[
 addEventListener("pagehide",()=>{stopVoice();video.pause()});
 refresh();drawHist();
 $("offline").textContent="العبارات الجاهزة والسينما تشتغل بدون نت بعد أول فتح.";
+/* نسخة جديدة وصلت وأنت ما لمست شي: نفتحها على طول بدل ما تبقى على القديمة */
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let touched=false;addEventListener("pointerdown",()=>touched=true,{once:true,passive:true});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!touched)location.reload()},{once:true})}
 if("serviceWorker" in navigator&&location.protocol==="https:"){
   navigator.serviceWorker.register("./worker.js").then(()=>navigator.serviceWorker.ready).then(()=>{
     $("offline").textContent="محفوظ على جوالك: العبارات الجاهزة والسينما تشتغل بدون نت."

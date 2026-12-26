@@ -3,7 +3,7 @@
 const Voice=(()=>{
   const store={get(k,d){try{const v=localStorage.getItem("rylto."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("rylto."+k,JSON.stringify(v))}catch{}}};
   const TOTAL=49,WOMEN=new Set("lucia lucía sadie abigail mary tilly karen ellie abby tess dina lara aloy jill claire ada ashley tracey amanda mia anna sarah emma alice kate lisa linda vicki maria sophia olivia eva nina lily rose jane zoe chloe judy panam yennefer ciri triss jaina sylvanas mom mother grandma woman girl lady".split(" "));
-  let worker=null,has=false,open=false,turn=0,ctx=null,at=0,playing=[],onFail=null,percent=null,watch=()=>{},queued=null,ended=true,tired=false,good=0;
+  let worker=null,has=false,open=false,turn=0,ctx=null,at=0,playing=[],onFail=null,percent=null,watch=()=>{},queued=null,ended=true,tired=false,good=0,trial="";
   const able=typeof Worker!=="undefined"&&typeof caches!=="undefined"&&typeof BigInt64Array!=="undefined"&&(window.AudioContext||window.webkitAudioContext);
   // انقفلت الصفحة فجأة وهو يجهّز الصوت (الذاكرة ما كفّت)؟ ما نعيدها من نفسنا
   if(store.get("voiceTrying",false)){store.set("voiceTrying",false);store.set("voiceWeak",true)}
@@ -15,7 +15,7 @@ const Voice=(()=>{
     worker.onmessage=({data:m})=>{
       if(m.t==="state"){has=m.ready;percent=null;if(m.fresh){store.set("voiceWeak",false);navigator.storage?.persist?.().catch(()=>{})}if(!has)open=false;watch(m.fresh?"fresh":"")}
       else if(m.t==="progress"){percent=Math.min(99,Math.floor(m.got/m.total*100));watch()}
-      else if(m.t==="open"){open=true;store.set("voiceTrying",false);watch()}
+      else if(m.t==="open"){open=true;store.set("voiceTrying",false);const t=trial;trial="";if(t)say([{text:t}]);watch()}
       else if(m.t==="sound"){open=true;store.set("voiceTrying",false);if(++good===12)store.set("voiceSlow",0);if(m.turn===turn)play(m.a,m.rate)}
       else if(m.t==="end"){if(m.turn===turn)ended=true}
       else if(m.t==="slow"){
@@ -26,7 +26,7 @@ const Voice=(()=>{
       else if(m.t==="error"){
         store.set("voiceTrying",false);
         if(m.at==="get"){percent=null;watch(m.why==="stopped"?"":m.why==="space"?"space":"net")}
-        else if(m.at==="say"||m.at==="open"){store.set("voiceWeak",true);watch("weak");const q=queued;queued=null;if(q&&m.turn===turn)system(q.text,"ar",q.fail)}
+        else if(m.at==="say"||m.at==="open"){store.set("voiceWeak",true);trial="";watch("weak");const q=queued;queued=null;if(q&&m.turn===turn)system(q.text,"ar",q.fail)}
       }
     };
     worker.postMessage({t:"ready"});return worker;
@@ -71,7 +71,9 @@ const Voice=(()=>{
     sound();queued={text:list.map(b=>b.text).join("، "),fail};ended=false;worker.postMessage({t:"say",turn,parts:all});return true;
   }
   function warm(){if(!on()||open||store.get("voiceTrying",false))return;store.set("voiceTrying",true);boot().postMessage({t:"open"})}
-  return{able,boot,on,say,lines,stop,warm,sound,voiceFor,speaker,strip,parts,TOTAL,
+  /* زر «اسمعه»: إذا الصوت ما تجهّز نجهّزه ونقولها أول ما يجهز */
+  function test(text){if(!on())return;sound();if(open)say([{text}]);else{trial=text;warm()}watch()}
+  return{able,boot,on,say,test,get preparing(){return !!trial},lines,stop,warm,sound,voiceFor,speaker,strip,parts,TOTAL,
     get has(){return has},get open(){return open},get percent(){return percent},get busy(){return playing.length>0||!ended},
     get tired(){return tired&&!store.get("voiceWeak",false)},
     get weak(){return tired||store.get("voiceWeak",false)},
