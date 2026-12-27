@@ -80,7 +80,7 @@ async function translateBlocks(blocks,draw){
     draw?.();
   }
   if(blocks.length&&!blocks.some(b=>b.done))throw Error("offline");
-  return blocks.filter(b=>b.done);
+  const got=blocks.filter(b=>b.done);if(lang==="en")Story.add(got);return got;
 }
 const problem=e=>e.message==="offline"||/fetch|network|load failed/i.test(e.message)?"نحتاج نت عشان نترجم.":"ما قدرنا نقرأ الصورة. جرّب لقطة أوضح.";
 const loadNote=set=>p=>set("ننزّل قارئ الكلام، أول مرة بس… "+Math.round(p*100)+"%");
@@ -109,7 +109,7 @@ async function openPhoto(pic){
     const ready=()=>{
       if(!mine())return;drawPhoto();
       if(open||!blocks.every(b=>b.done))return;open=true;
-      shotNote("اضغط على أي كلام عشان تصحّح ترجمته");setTimeout(()=>{if(mine())shotNote("")},3500);
+      shotNote("اضغط على أي كلام: تعرف كلماته أو تصحّحه");setTimeout(()=>{if(mine())shotNote("")},3500);
       for(const id of ["photoSwap","photoCopy","photoRead","photoShare"])$(id).disabled=false;
     };
     const got=await translateBlocks(blocks,ready);if(!mine())return;
@@ -169,8 +169,7 @@ function tapPhoto(x,y){
   const c=$("photoCanvas"),r=c.getBoundingClientRect(),px=(x-r.left)/r.width*c.width,py=(y-r.top)/r.height*c.height;
   const i=photo.places.findIndex(q=>px>=q.l&&px<=q.r&&py>=q.t&&py<=q.b);if(i<0)return;
   const b=photo.blocks.filter(b=>b.done)[i];
-  $("fixSource").textContent=b.source;$("fixText").value=b.text;$("fix").showModal();
-  $("fixSave").onclick=()=>{const t=$("fixText").value.trim();if(t){const f=fixes();f[fixKey(b.source)]=t;store.set("fixes",f);b.text=t;drawPhoto();paintFixes();shotNote("انحفظت. بتطلع لك كل مرة");setTimeout(()=>shotNote(""),1600)}$("fix").close()};
+  Story.card(b.source,b.text,t=>{b.text=t;drawPhoto()});
 }
 $("fixCancel").onclick=()=>$("fix").close();
 function paintFixes(){const n=Object.keys(fixes()).length;$("fixInfo").textContent=n?"عندك "+n+" تصحيح محفوظ بجوالك.":"ما صحّحت شي للحين. اضغط على أي كلام فوق اللقطة وعدّله.";$("fixClear").hidden=!n}

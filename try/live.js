@@ -104,7 +104,7 @@ function play(data){
 }
 function sayDevice(text,l){
   if(window.RyltoLive){RyltoLive.speak(text,l[3]);return}
-  if(typeof speechSynthesis==="undefined")return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().replace("_","-").startsWith(l[0]==="fil"?"fil":l[0]));
+  if(typeof speechSynthesis==="undefined")return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().find(v=>!/[-_](eg|arz)\b|egypt/i.test(v.lang+" "+v.name)&&v.lang.toLowerCase().replace("_","-").startsWith(l[0]==="fil"?"fil":l[0]));
   if(v)u.voice=v;u.lang=l[3];setTimeout(()=>speechSynthesis.speak(u),60);
 }
 
@@ -128,7 +128,7 @@ const say=s=>{$("state").textContent=s};
 const target=()=>guest||found||"en";
 /* الأرقام تطلع بلون: الغلط فيها يضر */
 function paint(el,text){el.textContent="";for(const p of text.split(/([0-9٠-٩][0-9٠-٩.,:/٫٬-]*)/)){if(/^[0-9٠-٩]/.test(p)){const b=document.createElement("b");b.dir="ltr";b.textContent=p;el.append(b)}else el.append(p)}}
-const saudi=t=>{if(!store.get("saudi",true))return t;try{return Saudi.fix(Saudi.toSaudi(t))}catch{return t}};
+const saudi=t=>{try{return Saudi.fix(store.get("saudi",true)?Saudi.toSaudi(t):t)}catch{return t}};
 function endLine(){clearTimeout(lineTimer);lineEl=null;lineText=""}
 function addText(t){
   const list=$("lines"),low=list.scrollHeight-list.scrollTop-list.clientHeight<90;
