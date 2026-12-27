@@ -11,7 +11,7 @@ const msg=s=>{$("message").textContent=s};
 function scale(){$("caption").style.fontSize=[22,30,40][size]+"px"}
 scale();$("size").onclick=()=>{size=(size+1)%3;scale()};
 $("replay").onclick=()=>{$("past").hidden=!$("past").hidden};
-function say(t){if(window.RyltoNative){try{RyltoNative.speak(t)}catch{}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.lang=v?v.lang:"ar-SA";speechSynthesis.speak(u)}catch{}}
+function say(t){if(window.RyltoNative){try{RyltoNative.speak(t)}catch{}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang)&&!/[-_](eg|arz)\b|egypt/i.test(v.lang+" "+v.name));if(v)u.voice=v;u.lang=v?v.lang:"ar-SA";speechSynthesis.speak(u)}catch{}}
 $("speak").onclick=()=>{readHere=!readHere;$("speak").classList.toggle("on",readHere);if(readHere)say("تم، أقرأ لك الترجمة هنا.");else try{window.RyltoNative?RyltoNative.stop():speechSynthesis.cancel()}catch{}};
 function controls(on){document.querySelectorAll("#go,#pause,#smaller,#bigger,#dub,[data-d]").forEach(b=>b.disabled=!on)}
 function paint(age){

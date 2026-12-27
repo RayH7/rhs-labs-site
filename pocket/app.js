@@ -13,16 +13,25 @@ function loadVoices(){if(canSpeak())voices=speechSynthesis.getVoices()||[]}
 if(canSpeak()){loadVoices();speechSynthesis.addEventListener?.("voiceschanged",loadVoices);speechSynthesis.onvoiceschanged=loadVoices}
 function pickVoice(lang){
   if(!voices.length)loadVoices();
-  const mine=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").split("-")[0]===lang);
+  const mine=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").split("-")[0]===lang&&!(lang==="ar"&&/[-_](eg|arz)\b|egypt/i.test(v.lang+" "+v.name)));
   if(!mine.length)return null;
   if(lang==="ar")return mine.find(v=>/sa/i.test(v.lang))||mine.find(v=>/maged|majed|tarik|hamed/i.test(v.name))||mine.find(v=>v.localService)||mine[0];
   return mine.find(v=>v.localService&&/enhanced|premium|natural/i.test(v.name))||mine.find(v=>v.localService)||mine[0];
 }
-function stopVoice(){if(canSpeak())speechSynthesis.cancel()}
+function stopVoice(){Voice.stop();if(canSpeak())speechSynthesis.cancel()}
 function speak(text,lang,onFail){
   if(!text)return;
+  if(lang==="ar"){if(canSpeak())speechSynthesis.cancel();if(Voice.say([{text:text.slice(0,900)}],onFail))return}
+  system(text,lang,onFail);
+}
+/* كل شخصية بصوتها، وإذا ما فيه صوت طبيعي يقولها صوت الجهاز كلها ورا بعض */
+function dubBlocks(list,onFail){
+  if(!list.length)return;if(canSpeak())speechSynthesis.cancel();
+  if(!Voice.say(list,onFail))system(list.map(b=>b.text).join("، "),"ar",onFail);
+}
+function system(text,lang,onFail){
   if(!canSpeak()){onFail?.("جهازك ما يدعم النطق.");return}
-  stopVoice();
+  if(canSpeak())speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text.slice(0,900));
   const v=pickVoice(lang);
   if(v)u.voice=v;
@@ -35,42 +44,17 @@ function speak(text,lang,onFail){
 }
 
 /* ---------- الترجمة ---------- */
-const SAUDI=[
-  [/\bماذا\b/g,"وش"],[/\bلماذا\b/g,"ليش"],[/\bالآن\b/g,"الحين"],[/\bأين\b/g,"وين"],[/\bهكذا\b/g,"كذا"],
-  [/\bأريد\b/g,"أبي"],[/\bنريد\b/g,"نبي"],[/\bتريد\b/g,"تبي"],[/\bيريد\b/g,"يبي"],[/\bهيا\b/g,"يلا"],
-  [/\bكيف حالك\b/g,"كيفك"],[/\bحسنًا\b/g,"طيب"],[/\bحسنا\b/g,"طيب"],[/\bلا بأس\b/g,"عادي"],[/\bجدًا\b/g,"مرة"],
-  [/\bدلوقتي\b/g,"الحين"],[/\bازاي\b/g,"كيف"],[/\bفين\b/g,"وين"],[/\bعايز\b/g,"أبي"],[/\bعايزة\b/g,"أبي"],[/\bمش\b/g,"مو"],
-  [/\bكده\b/g,"كذا"],[/\bأوي\b/g,"مرة"],[/\bلأ\b/g,"لا"],[/\bكام\b/g,"كم"],[/\bعلشان\b/g,"عشان"],[/\bإيه\?/g,"وش؟"],[/\bإيه؟/g,"وش؟"],[/\bده\b/g,"هذا"],[/\bدي\b/g,"هذي"]
-];
-// \b ما يشتغل مع العربي، فنبني حدود يدوية
-const AR="\\u0621-\\u064A\\u0660-\\u0669\\u066E-\\u06D3";
-const SAUDI_RX=SAUDI.map(([rx,to])=>[new RegExp("(^|[^"+AR+"])("+rx.source.replace(/\\b/g,"")+")(?=$|[^"+AR+"])","g"),to]);
-function saudize(s){
-  if(!store.get("saudi",true))return s;
-  for(const [rx,to] of SAUDI_RX)s=s.replace(rx,(m,a)=>a+to);
-  return s;
+const isSaudi=()=>store.get("saudi",true);
+function saudize(ar,source=""){
+  try{return isSaudi()?(source?Saudi.line(ar,source):Saudi.fix(Saudi.toSaudi(ar,source))):Saudi.fix(ar)}catch{return ar}
 }
 const cache=new Map();
-async function onlineTranslate(text,from,to){
-  const key=from+">"+to+":"+text;
+async function onlineTranslate(text,from,to,raw=false){
+  const key=from+">"+to+":"+(raw?"":isSaudi())+text;
   if(cache.has(key))return cache.get(key);
-  let out="";
-  try{
-    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl="+(from||"auto")+"&tl="+to+"&q="+encodeURIComponent(text));
-    if(r.ok){const j=await r.json();out=(j[0]||[]).map(x=>x[0]||"").join("").trim()}
-  }catch{}
-  if(!out){
-    try{
-      const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text.slice(0,480))+"&langpair="+(from&&from!=="auto"?from:"en")+"|"+to);
-      const j=await r.json();out=(j.responseData?.translatedText||"").trim();
-      if(/MYMEMORY WARNING|INVALID/i.test(out))out="";
-    }catch{}
-  }
-  if(!out&&"Translator" in window&&from&&from!=="auto"){
-    try{const t=await Translator.create({sourceLanguage:from,targetLanguage:to});out=await t.translate(text);t.destroy?.()}catch{}
-  }
-  if(!out)throw Error("offline");
-  if(to==="ar")out=saudize(out);
+  if(from==="en"&&to==="ar")await Saudi.ready();
+  let out=await Free.translate(text,from,to);
+  if(to==="ar"&&!raw){await Saudi.ready().catch(()=>{});out=out.split("\n").map(x=>saudize(x)).join("\n")}
   if(cache.size>300)cache.clear();
   cache.set(key,out);
   return out;
@@ -85,131 +69,58 @@ function makeRec(lang,continuous){
 
 /* ---------- التبويبات ---------- */
 const tabs=[...document.querySelectorAll("nav button")];
-tabs.forEach(el=>el.onclick=()=>{
-  stopVoice();$("video").pause();stopListen();stopCam();
-  tabs.forEach(b=>{const on=b===el;b.setAttribute("aria-pressed",String(on));$(b.dataset.page).hidden=!on});
-});
+function openPage(name){
+  stopVoice();$("video").pause();
+  tabs.forEach(b=>{const on=b.dataset.page===name;b.setAttribute("aria-pressed",String(on));$(b.dataset.page).hidden=!on});
+  scrollTo(0,0);
+}
+tabs.forEach(el=>el.onclick=()=>openPage(el.dataset.page));
+
+/* ---------- الشاشة ما تطفي وأنت تترجم ---------- */
+let awake=null,awakeFor=0;
+async function stayAwake(on){
+  awakeFor=Math.max(0,awakeFor+(on?1:-1));
+  try{
+    if(awakeFor&&!awake&&navigator.wakeLock){awake=await navigator.wakeLock.request("screen");awake.addEventListener("release",()=>{awake=null})}
+    if(!awakeFor&&awake){await awake.release();awake=null}
+  }catch{}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&awakeFor&&!awake){awakeFor--;stayAwake(true)}});
 
 /* ---------- عرض كبير ---------- */
 function showBig(text){$("fullText").textContent=text;$("full").hidden=false;try{$("full").requestFullscreen?.()}catch{}}
 $("fullClose").onclick=()=>{$("full").hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch{}};
 
 /* =========================================================
-   السوني: اسمع اللعبة + صوّر الشاشة
+   الرئيسية
    ========================================================= */
-let listening=false,rec=null,lines=[],bigLive=false,lastSaid="";
 const gameLang=()=>$("gameLang").value;
+$("pcCard").hidden=!store.get("remote",null);                    // الكمبيوتر إضافة: بطاقته تطلع بس لمن ربطه
 $("gameLang").value=store.get("gameLang","en");
-$("gameLang").onchange=()=>{store.set("gameLang",gameLang());if(listening){stopListen();startListen()};ocrWorker=null};
-$("dub").checked=store.get("dub",false);$("dub").onchange=()=>store.set("dub",$("dub").checked);
-function pushLine(ar,src){
-  lines.push(ar);lines=lines.slice(-3);
-  $("live").textContent=lines.join("\n");
-  $("heard").textContent=src||"";
-  if(bigLive)$("fullText").textContent=ar;
-  if($("dub").checked&&ar!==lastSaid){lastSaid=ar;speak(ar,"ar")}
+$("gameLang").onchange=()=>{store.set("gameLang",gameLang())};
+$("dub").checked=store.get("dub",false);$("dub").onchange=()=>{store.set("dub",$("dub").checked);if($("dub").checked){Voice.sound&&Voice.on()&&Voice.sound();Voice.warm()}else stopVoice();paintVoice()};
+/* أكثر من نواة تبي الصفحة تنفتح من جديد مرة وحدة بعد ما تنحفظ على الجوال */
+const again=()=>!self.crossOriginIsolated&&!store.get("voiceAgain",false)&&"serviceWorker" in navigator&&location.protocol==="https:";
+function paintVoice(why=""){
+  const row=$("voiceRow"),n=$("voiceNote"),b=$("voiceGet"),p=Voice.percent;row.hidden=!Voice.able||!($("dub").checked||p!=null);
+  $("voiceWho").hidden=!Voice.has;$("voiceTry").hidden=true;$("voiceWho").value=Voice.voiceFor("");
+  if(why==="fresh"&&!again())Voice.warm();
+  if(p!=null){n.textContent="ينزّل… "+p+"%";b.textContent="وقّف"}
+  else if(!Voice.has){n.textContent=why==="space"?"ما فيه مساحة كافية بجوالك.":why==="net"?"انقطع التنزيل. اضغط ويكمّل من مكانه.":"صوت سعودي طبيعي بدل الصوت الآلي، ولكل شخصية صوتها. تنزيل مرة وحدة ("+Voice.TOTAL+" م.ب).";b.textContent="نزّل"}
+  else if(Voice.weak){n.textContent=Voice.tired?"جوالك مشغول الحين، فكمّلنا بصوت الجهاز هالمرة.":"جوالك ما يتحمّل الصوت الطبيعي، فرجعنا لصوت الجهاز.";b.textContent="جرّب ثاني"}
+  else if(again()){n.textContent="نزل! نفتح الصفحة من جديد ويشتغل.";b.textContent="شغّله"}
+  else{n.textContent=Voice.preparing?"يجهّز الصوت، ثواني…":Voice.open?"شغّال، ويشتغل بدون نت.":"نزل. اضغط «اسمعه».";b.textContent="احذفه";$("voiceTry").hidden=false}
 }
+Voice.onchange=paintVoice;Voice.boot();
+$("voiceGet").onclick=()=>{if(Voice.percent!=null)Voice.cancel();else if(!Voice.has)Voice.get();else if(Voice.weak)Voice.retry();else if(again()){store.set("voiceAgain",true);location.reload();return}else if(confirm("نحذف الصوت الطبيعي من جوالك؟"))Voice.remove();paintVoice()};
+$("voiceWho").onchange=()=>{store.set("voiceWho",$("voiceWho").value);hearVoice()};
+const hearVoice=()=>Voice.test("هلا والله! أنا بقرأ لك ترجمة ألعابك.");$("voiceTry").onclick=hearVoice;
+document.addEventListener("pointerdown",()=>{if(Voice.on()&&$("dub").checked){Voice.sound();Voice.warm()}},{passive:true});
+paintVoice();
+function paintDialect(){for(const b of $("dialect").children)b.setAttribute("aria-pressed",String((b.dataset.v==="saudi")===isSaudi()))}
+for(const b of $("dialect").children)b.onclick=()=>{store.set("saudi",b.dataset.v==="saudi");paintDialect()};
+paintDialect();Saudi.ready().catch(()=>{});
 function playNote(s){$("playNote").textContent=s}
-let pending=Promise.resolve();
-function translateLine(text){
-  pending=pending.then(async()=>{
-    try{pushLine(await onlineTranslate(text,gameLang(),"ar"),text)}
-    catch{playNote("نحتاج نت عشان نترجم الكلام الحر.")}
-  });
-}
-function startListen(){
-  rec=makeRec(gameLang(),true);
-  if(!rec){playNote("متصفحك ما يدعم سماع الكلام. على الآيفون استخدم سفاري، وعلى أندرويد كروم.");return}
-  listening=true;$("listen").textContent="وقّف السماع";
-  playNote("نسمع اللعبة… خل الجوال قريب من السماعة.");
-  rec.onresult=e=>{
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i],t=r[0].transcript.trim();
-      if(!t)continue;
-      if(r.isFinal)translateLine(t);else $("heard").textContent=t;
-    }
-  };
-  rec.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopListen();playNote("اسمح للمايك من إعدادات المتصفح وجرّب مرة ثانية.")}
-  };
-  rec.onend=()=>{if(listening){try{rec.start()}catch{setTimeout(()=>listening&&startListen(),600)}}};
-  try{rec.start()}catch{}
-}
-function stopListen(){
-  if(!listening)return;
-  listening=false;$("listen").textContent="اسمع اللعبة";
-  try{rec&&rec.stop()}catch{}
-  playNote("وقّفنا السماع.");
-}
-$("listen").onclick=()=>listening?stopListen():startListen();
-$("bigView").onclick=()=>{bigLive=true;showBig(lines[lines.length-1]||"بانتظار الكلام…")};
-$("fullClose").addEventListener("click",()=>{bigLive=false});
-
-/* --- قراءة النص من الصورة --- */
-let ocrWorker=null,ocrLang="";
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
-async function getOcr(){
-  const lang=OCR[gameLang()]||"eng";
-  if(ocrWorker&&ocrLang===lang)return ocrWorker;
-  if(!window.Tesseract){playNote("نجهّز قارئ النص أول مرة…");await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js")}
-  try{await ocrWorker?.terminate()}catch{}
-  playNote("نحمّل قارئ "+$("gameLang").selectedOptions[0].textContent+"…");
-  ocrWorker=await Tesseract.createWorker(lang);ocrLang=lang;
-  return ocrWorker;
-}
-function prep(src,w,h){
-  const scale=Math.min(1,1800/Math.max(w,h))*(Math.max(w,h)<900?2:1);
-  const c=document.createElement("canvas");c.width=Math.round(w*scale);c.height=Math.round(h*scale);
-  const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(src,0,0,c.width,c.height);
-  const d=g.getImageData(0,0,c.width,c.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){let y=.3*p[i]+.59*p[i+1]+.11*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.6+128));p[i]=p[i+1]=p[i+2]=y}
-  g.putImageData(d,0,0);return c;
-}
-let busy=false,lastText="";
-async function readImage(canvas){
-  if(busy)return;busy=true;
-  try{
-    const w=await getOcr();
-    playNote("نقرأ الشاشة…");
-    const {data}=await w.recognize(canvas);
-    const keep=(data.lines||[]).filter(l=>l.confidence>55).map(l=>l.text.replace(/\s+/g," ").trim()).filter(t=>t.length>2&&/\p{L}{2}/u.test(t));
-    const text=keep.join("\n").slice(0,1500);
-    if(!text){playNote("ما لقينا كلام واضح. قرّب الجوال وخل الشاشة مستقيمة.");return}
-    if(text===lastText){playNote("نفس الكلام.");return}
-    lastText=text;
-    playNote("نترجم…");
-    const ar=await onlineTranslate(text,gameLang(),"ar");
-    lines=[];pushLine(ar,text);
-    playNote("ترجمنا "+keep.length+" سطر.");
-  }catch(e){playNote(e&&e.message==="offline"?"نحتاج نت عشان نترجم.":"ما قدرنا نقرأ الصورة. جرّب صورة أوضح.")}
-  finally{busy=false}
-}
-$("shot").onchange=async()=>{
-  const f=$("shot").files[0];if(!f)return;
-  try{const img=await createImageBitmap(f);await readImage(prep(img,img.width,img.height))}
-  catch{const url=URL.createObjectURL(f),im=new Image();im.onload=async()=>{await readImage(prep(im,im.naturalWidth,im.naturalHeight));URL.revokeObjectURL(url)};im.src=url}
-  $("shot").value="";
-};
-let stream=null,autoTimer=0;
-async function startCam(){
-  if(!navigator.mediaDevices?.getUserMedia){$("shot").click();return}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    $("cam").srcObject=stream;await $("cam").play();$("camBox").hidden=false;$("shoot").textContent="اختر صورة";
-    playNote("وجّه الكاميرا على الشاشة واضغط «ترجم اللي بالشاشة».");
-  }catch{$("shot").click()}
-}
-function stopCam(){
-  clearInterval(autoTimer);$("autoGrab").checked=false;
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-  $("camBox").hidden=true;$("shoot").textContent="صوّر الشاشة";
-}
-$("shoot").onclick=()=>stream?$("shot").click():startCam();
-$("camOff").onclick=stopCam;
-function grab(){const v=$("cam");if(!v.videoWidth)return;readImage(prep(v,v.videoWidth,v.videoHeight))}
-$("grab").onclick=()=>{lastText="";grab()};
-$("autoGrab").onchange=()=>{clearInterval(autoTimer);if($("autoGrab").checked)autoTimer=setInterval(grab,5000)};
-
 /* =========================================================
    المحادثة
    ========================================================= */
@@ -262,7 +173,7 @@ async function go(){
   if(hit)out=hit[ib];
   else{
     note("نترجم…");
-    try{out=await onlineTranslate(input,a,b)}catch{if(n===generation)note("ما فيه نت. اختر من العبارات الجاهزة.");return}
+    try{out=await onlineTranslate(a==="ar"?Saudi.formal(input):input,a,b)}catch{if(n===generation)note("ما فيه نت. اختر من العبارات الجاهزة.");return}
   }
   if(n!==generation)return;
   result(out);note("");addHist(input,out,b);
@@ -379,14 +290,30 @@ $("testVoice").onclick=()=>{
   $("voiceInfo").textContent=v?"الصوت العربي: "+v.name:"ما لقينا صوت عربي مثبّت، بنستخدم صوت الجهاز الافتراضي. تقدر تضيف صوت عربي من إعدادات الجوال ← تسهيلات الاستخدام ← المحتوى المنطوق.";
   speak("هلا والله، الصوت شغّال.","ar",s=>$("voiceInfo").textContent=s);
 };
+/* ---------- بلّغ عن مشكلة ---------- */
+$("repSend").onclick=async()=>{
+  const text=$("repText").value.trim(),say=s=>$("repMsg").textContent=s,day=new Date().toDateString();
+  if(text.length<5){say("اكتب لنا وش صار بكلمتين.");return}
+  const sent=(()=>{try{return JSON.parse(localStorage.getItem("rylto-reports")||"[]").filter(x=>x===day)}catch{return []}})();if(sent.length>=5){say("وصلتنا منك بلاغات كافية اليوم، مشكور.");return}
+  $("repSend").disabled=true;say("نرسله…");
+  try{
+    const KEY="sb_publishable_I3s1fEjnS3tq6FiY9cooRg__CiHXYZ7";
+    const r=await fetch("https://ewpsvmajjezdomszoivt.supabase.co/rest/v1/reports",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+KEY,Prefer:"return=minimal"},body:JSON.stringify({version:"iphone",body:"[الآيفون] "+text})});
+    if(!r.ok)throw Error(r.status);
+    $("repText").value="";try{localStorage.setItem("rylto-reports",JSON.stringify([...sent,day]))}catch{}say("وصلنا بلاغك، مشكور.");
+  }catch{say("ما وصل. تأكد من النت وجرّب بعد دقيقة.")}
+  $("repSend").disabled=false;
+};
 $("caps").textContent=[
   Rec?"السماع: شغّال.":"السماع: غير مدعوم بهالمتصفح.",
   canSpeak()?"النطق: شغّال.":"النطق: غير مدعوم.",
   navigator.mediaDevices?.getUserMedia?"الكاميرا: متاحة.":"الكاميرا: اختر صورة بدالها."
 ].join(" ");
-addEventListener("pagehide",()=>{stopVoice();video.pause();stopListen();stopCam()});
+addEventListener("pagehide",()=>{stopVoice();video.pause()});
 refresh();drawHist();
 $("offline").textContent="العبارات الجاهزة والسينما تشتغل بدون نت بعد أول فتح.";
+/* نسخة جديدة وصلت وأنت ما لمست شي: نفتحها على طول بدل ما تبقى على القديمة */
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let touched=false;addEventListener("pointerdown",()=>touched=true,{once:true,passive:true});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!touched)location.reload()},{once:true})}
 if("serviceWorker" in navigator&&location.protocol==="https:"){
   navigator.serviceWorker.register("./worker.js").then(()=>navigator.serviceWorker.ready).then(()=>{
     $("offline").textContent="محفوظ على جوالك: العبارات الجاهزة والسينما تشتغل بدون نت."
